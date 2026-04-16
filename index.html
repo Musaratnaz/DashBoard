@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Executive Sales Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+  :root{
+    --bg:#0a0e1a;
+    --bg2:#0f1628;
+    --bg3:#141c35;
+    --card:rgba(255,255,255,0.04);
+    --card-border:rgba(255,255,255,0.08);
+    --card-hover:rgba(255,255,255,0.07);
+    --teal:#00d4aa;
+    --teal2:#00b894;
+    --blue:#4f8ef7;
+    --blue2:#6c63ff;
+    --purple:#a78bfa;
+    --purple2:#7c3aed;
+    --coral:#ff6b6b;
+    --amber:#fbbf24;
+    --text:#f0f4ff;
+    --text2:#8b9abf;
+    --text3:#5a6a8a;
+    --glow-teal:0 0 30px rgba(0,212,170,0.25);
+    --glow-blue:0 0 30px rgba(79,142,247,0.25);
+    --glow-purple:0 0 30px rgba(167,139,250,0.25);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Plus Jakarta Sans',sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    background-image:
+      radial-gradient(ellipse 80% 60% at 20% -10%,rgba(79,142,247,0.12) 0%,transparent 60%),
+      radial-gradient(ellipse 60% 50% at 80% 10%,rgba(0,212,170,0.10) 0%,transparent 55%),
+      radial-gradient(ellipse 50% 40% at 50% 100%,rgba(167,139,250,0.08) 0%,transparent 60%);
+  }
+
+  /* HEADER */
+  .header{
+    position:sticky;top:0;z-index:200;
+    background:rgba(10,14,26,0.75);
+    backdrop-filter:blur(20px);
+    -webkit-backdrop-filter:blur(20px);
+    border-bottom:1px solid var(--card-border);
+    padding:0 2rem;
+    height:64px;
+    display:flex;align-items:center;justify-content:space-between;
+    animation:slideDown 0.5s ease;
+  }
+  @keyframes slideDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+  .header-brand{display:flex;align-items:center;gap:12px}
+  .header-logo{
+    width:36px;height:36px;border-radius:10px;
+    background:linear-gradient(135deg,var(--teal),var(--blue));
+    display:flex;align-items:center;justify-content:center;
+    font-size:16px;font-weight:700;color:#fff;
+    box-shadow:var(--glow-teal);
+  }
+  .header-title{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:600;color:var(--text)}
+  .header-sub{font-size:11px;color:var(--text3);margin-top:1px}
+  .header-right{display:flex;align-items:center;gap:16px}
+  .live-pill{
+    display:flex;align-items:center;gap:7px;
+    background:rgba(0,212,170,0.1);
+    border:1px solid rgba(0,212,170,0.25);
+    border-radius:20px;padding:5px 12px;
+    font-size:11px;font-weight:600;color:var(--teal);letter-spacing:0.03em;
+  }
+  .live-dot{
+    width:7px;height:7px;border-radius:50%;
+    background:var(--teal);
+    animation:pulse 2s infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.8)}}
+  .date-badge{font-size:11px;color:var(--text3);background:var(--card);border:1px solid var(--card-border);padding:5px 12px;border-radius:20px}
+
+  /* LAYOUT */
+  .main{padding:1.5rem 2rem;display:flex;flex-direction:column;gap:1.5rem;max-width:1600px;margin:0 auto}
+
+  /* FILTERS */
+  .filters-bar{
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-radius:16px;
+    padding:1rem 1.5rem;
+    display:flex;flex-wrap:wrap;align-items:center;gap:12px;
+    animation:fadeUp 0.5s 0.1s both;
+    backdrop-filter:blur(10px);
+  }
+  .filter-group{display:flex;align-items:center;gap:8px}
+  .filter-label{font-size:11px;color:var(--text3);font-weight:600;letter-spacing:0.05em;text-transform:uppercase;white-space:nowrap}
+  .filter-sep{width:1px;height:24px;background:var(--card-border);margin:0 4px}
+  select{
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.1);
+    border-radius:10px;
+    color:var(--text);
+    font-family:'Plus Jakarta Sans',sans-serif;
+    font-size:12px;font-weight:500;
+    padding:7px 30px 7px 12px;
+    cursor:pointer;
+    outline:none;
+    -webkit-appearance:none;
+    appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238b9abf' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;
+    background-position:right 10px center;
+    transition:all 0.2s;
+    min-width:130px;
+  }
+  select:hover{border-color:rgba(0,212,170,0.4);background-color:rgba(0,212,170,0.05)}
+  select:focus{border-color:var(--teal);box-shadow:0 0 0 2px rgba(0,212,170,0.15)}
+  select option{background:#1a2040;color:var(--text)}
+  .reset-btn{
+    margin-left:auto;
+    background:rgba(255,107,107,0.1);
+    border:1px solid rgba(255,107,107,0.25);
+    border-radius:10px;
+    color:var(--coral);
+    font-family:'Plus Jakarta Sans',sans-serif;
+    font-size:12px;font-weight:600;
+    padding:7px 16px;cursor:pointer;
+    transition:all 0.2s;
+  }
+  .reset-btn:hover{background:rgba(255,107,107,0.2);box-shadow:0 0 20px rgba(255,107,107,0.2)}
+
+  /* KPI */
+  .kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;animation:fadeUp 0.5s 0.2s both}
+  .kpi-card{
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-radius:16px;padding:1.25rem 1.5rem;
+    position:relative;overflow:hidden;
+    transition:all 0.3s;cursor:default;
+  }
+  .kpi-card::before{
+    content:'';position:absolute;
+    top:-40px;right:-40px;
+    width:100px;height:100px;
+    border-radius:50%;
+    opacity:0.12;
+    transition:all 0.4s;
+  }
+  .kpi-card:hover{transform:translateY(-4px);border-color:rgba(255,255,255,0.15);background:var(--card-hover)}
+  .kpi-card.c-teal::before{background:var(--teal);box-shadow:var(--glow-teal)}
+  .kpi-card.c-blue::before{background:var(--blue);box-shadow:var(--glow-blue)}
+  .kpi-card.c-purple::before{background:var(--purple)}
+  .kpi-card.c-coral::before{background:var(--coral)}
+  .kpi-card.c-amber::before{background:var(--amber)}
+  .kpi-card:hover::before{opacity:0.25;top:-20px;right:-20px}
+  .kpi-icon{
+    width:36px;height:36px;border-radius:10px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:16px;margin-bottom:12px;
+  }
+  .kpi-card.c-teal .kpi-icon{background:rgba(0,212,170,0.15);color:var(--teal)}
+  .kpi-card.c-blue .kpi-icon{background:rgba(79,142,247,0.15);color:var(--blue)}
+  .kpi-card.c-purple .kpi-icon{background:rgba(167,139,250,0.15);color:var(--purple)}
+  .kpi-card.c-coral .kpi-icon{background:rgba(255,107,107,0.15);color:var(--coral)}
+  .kpi-card.c-amber .kpi-icon{background:rgba(251,191,36,0.15);color:var(--amber)}
+  .kpi-label{font-size:11px;color:var(--text3);font-weight:600;letter-spacing:0.05em;text-transform:uppercase;margin-bottom:6px}
+  .kpi-value{font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:700;color:var(--text);letter-spacing:-0.02em;margin-bottom:8px}
+  .kpi-trend{font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px}
+  .trend-up{color:var(--teal)}
+  .trend-down{color:var(--coral)}
+  .kpi-badge{
+    display:inline-flex;align-items:center;gap:3px;
+    padding:2px 8px;border-radius:20px;font-size:10px;font-weight:600;
+  }
+  .badge-up{background:rgba(0,212,170,0.12);color:var(--teal)}
+  .badge-down{background:rgba(255,107,107,0.12);color:var(--coral)}
+
+  /* SECTION HEADER */
+  .section-head{display:flex;align-items:center;gap:10px;margin-bottom:2px}
+  .section-line{flex:1;height:1px;background:linear-gradient(90deg,var(--card-border),transparent)}
+  .section-label{font-size:11px;color:var(--text3);font-weight:600;letter-spacing:0.08em;text-transform:uppercase;white-space:nowrap}
+
+  /* CHARTS */
+  .charts-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+  .chart-card{
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-radius:16px;padding:1.25rem 1.5rem;
+    position:relative;overflow:hidden;
+    transition:all 0.3s;
+    backdrop-filter:blur(10px);
+  }
+  .chart-card:hover{border-color:rgba(255,255,255,0.13);background:var(--card-hover)}
+  .col-8{grid-column:span 8}
+  .col-6{grid-column:span 6}
+  .col-4{grid-column:span 4}
+  .col-5{grid-column:span 5}
+  .col-7{grid-column:span 7}
+  .col-12{grid-column:span 12}
+  .chart-header{margin-bottom:1rem}
+  .chart-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px}
+  .chart-sub{font-size:11px;color:var(--text3)}
+  .chart-canvas-wrap{position:relative;width:100%}
+  .legend-row{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:12px}
+  .legend-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2)}
+  .legend-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+
+  /* INSIGHTS */
+  .insights-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;animation:fadeUp 0.5s 0.5s both}
+  .insight-card{
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-radius:16px;padding:1.1rem 1.25rem;
+    display:flex;gap:12px;align-items:flex-start;
+    transition:all 0.3s;
+  }
+  .insight-card:hover{border-color:rgba(255,255,255,0.13);transform:translateY(-2px)}
+  .insight-icon{
+    width:34px;height:34px;border-radius:10px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:15px;flex-shrink:0;
+  }
+  .i-teal .insight-icon{background:rgba(0,212,170,0.12)}
+  .i-blue .insight-icon{background:rgba(79,142,247,0.12)}
+  .i-coral .insight-icon{background:rgba(255,107,107,0.12)}
+  .i-purple .insight-icon{background:rgba(167,139,250,0.12)}
+  .insight-title{font-size:12px;font-weight:600;color:var(--text);margin-bottom:4px}
+  .insight-text{font-size:11px;color:var(--text3);line-height:1.55}
+
+  /* DIVIDER GRADIENT LINE */
+  .grad-line{height:1px;background:linear-gradient(90deg,transparent,var(--teal),var(--blue),var(--purple),transparent);opacity:0.3;margin:0.5rem 0}
+
+  /* ANIMATIONS */
+  @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+  .a1{animation:fadeUp 0.5s 0.1s both}
+  .a2{animation:fadeUp 0.5s 0.2s both}
+  .a3{animation:fadeUp 0.5s 0.3s both}
+  .a4{animation:fadeUp 0.5s 0.4s both}
+  .a5{animation:fadeUp 0.5s 0.5s both}
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar{width:6px}
+  ::-webkit-scrollbar-track{background:var(--bg2)}
+  ::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:3px}
+
+  @media(max-width:1200px){
+    .kpi-grid{grid-template-columns:repeat(3,1fr)}
+    .col-8{grid-column:span 12}.col-4{grid-column:span 12}
+    .col-6{grid-column:span 12}.col-5{grid-column:span 12}.col-7{grid-column:span 12}
+    .insights-grid{grid-template-columns:repeat(2,1fr)}
+  }
+  @media(max-width:768px){
+    .main{padding:1rem}
+    .kpi-grid{grid-template-columns:repeat(2,1fr)}
+    .kpi-card{padding:1rem}
+    .header{padding:0 1rem}
+    .insights-grid{grid-column:span 1}
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-brand">
+    <div class="header-logo">ES</div>
+    <div>
+      <div class="header-title">Executive Sales Dashboard</div>
+      <div class="header-sub">Retail Performance Analytics · 2018–2021</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="live-pill"><div class="live-dot"></div>LIVE DATA</div>
+    <div class="date-badge" id="dateLabel">Loading...</div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- FILTERS -->
+  <div class="filters-bar a1">
+    <span class="filter-label">🔍 Filters</span>
+    <div class="filter-sep"></div>
+    <div class="filter-group">
+      <span class="filter-label">Year</span>
+      <select id="fYear" onchange="applyFilters()">
+        <option value="">All Years</option>
+        <option>2018</option><option>2019</option><option>2020</option><option>2021</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Region</span>
+      <select id="fRegion" onchange="applyFilters()">
+        <option value="">All Regions</option>
+        <option>East</option><option>West</option><option>Central</option><option>South</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Segment</span>
+      <select id="fSegment" onchange="applyFilters()">
+        <option value="">All Segments</option>
+        <option>Consumer</option><option>Corporate</option><option>Home Office</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Category</span>
+      <select id="fCategory" onchange="applyFilters()">
+        <option value="">All Categories</option>
+        <option>Furniture</option><option>Office Supplies</option><option>Technology</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Ship Mode</span>
+      <select id="fShip" onchange="applyFilters()">
+        <option value="">All Modes</option>
+        <option>First Class</option><option>Second Class</option>
+        <option>Standard Class</option><option>Same Day</option>
+      </select>
+    </div>
+    <button class="reset-btn" onclick="resetFilters()">↺ Reset</button>
+  </div>
+
+  <!-- KPI -->
+  <div class="kpi-grid" id="kpiGrid">
+    <div class="kpi-card c-teal"><div class="kpi-icon">💰</div><div class="kpi-label">Total Revenue</div><div class="kpi-value" id="kRevenue">—</div><div class="kpi-trend trend-up"><span class="kpi-badge badge-up">↑ 8.2%</span> vs last period</div></div>
+    <div class="kpi-card c-blue"><div class="kpi-icon">📈</div><div class="kpi-label">Total Profit</div><div class="kpi-value" id="kProfit">—</div><div class="kpi-trend trend-up"><span class="kpi-badge badge-up" id="kProfitBadge">↑</span> <span id="kProfitSub">vs avg</span></div></div>
+    <div class="kpi-card c-purple"><div class="kpi-icon">🎯</div><div class="kpi-label">Profit Margin</div><div class="kpi-value" id="kMargin">—</div><div class="kpi-trend" id="kMarginTrend"></div></div>
+    <div class="kpi-card c-coral"><div class="kpi-icon">📦</div><div class="kpi-label">Total Orders</div><div class="kpi-value" id="kOrders">—</div><div class="kpi-trend trend-up"><span class="kpi-badge badge-up">↑ 12%</span> growth</div></div>
+    <div class="kpi-card c-amber"><div class="kpi-icon">👥</div><div class="kpi-label">Customers</div><div class="kpi-value" id="kCustomers">—</div><div class="kpi-trend trend-up"><span class="kpi-badge badge-up">↑ 6.8%</span> retention</div></div>
+  </div>
+
+  <div class="grad-line a2"></div>
+
+  <!-- SECTION: TRENDS -->
+  <div class="section-head a2">
+    <div class="section-label">📊 Trend Analysis</div>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="charts-grid a3">
+    <div class="chart-card col-8">
+      <div class="chart-header">
+        <div class="chart-title">Sales & Profit — Monthly Trend</div>
+        <div class="chart-sub">Revenue vs profitability over months</div>
+      </div>
+      <div class="legend-row">
+        <div class="legend-item"><div class="legend-dot" style="background:#4f8ef7"></div>Sales</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#00d4aa;border-radius:50%"></div>Profit</div>
+      </div>
+      <div class="chart-canvas-wrap" style="height:230px"><canvas id="lineChart" role="img" aria-label="Monthly sales and profit line chart">Monthly trend data</canvas></div>
+    </div>
+    <div class="chart-card col-4">
+      <div class="chart-header">
+        <div class="chart-title">Category Share</div>
+        <div class="chart-sub">Revenue distribution by category</div>
+      </div>
+      <div class="legend-row" id="donutLegend"></div>
+      <div class="chart-canvas-wrap" style="height:195px"><canvas id="donutChart" role="img" aria-label="Category share donut chart">Category breakdown</canvas></div>
+    </div>
+  </div>
+
+  <!-- SECTION: PERFORMANCE -->
+  <div class="section-head a3">
+    <div class="section-label">🗺️ Regional & State Performance</div>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="charts-grid a4">
+    <div class="chart-card col-6">
+      <div class="chart-header">
+        <div class="chart-title">Region Performance</div>
+        <div class="chart-sub">Sales comparison across regions</div>
+      </div>
+      <div class="chart-canvas-wrap" style="height:210px"><canvas id="barChart" role="img" aria-label="Region bar chart">Region sales</canvas></div>
+    </div>
+    <div class="chart-card col-6">
+      <div class="chart-header">
+        <div class="chart-title">Top States by Revenue</div>
+        <div class="chart-sub">Best performing states</div>
+      </div>
+      <div class="chart-canvas-wrap" id="hbarWrap" style="height:210px"><canvas id="hbarChart" role="img" aria-label="Top states horizontal bar chart">Top states</canvas></div>
+    </div>
+  </div>
+
+  <!-- SECTION: DEEP DIVE -->
+  <div class="section-head a4">
+    <div class="section-label">🔬 Deep Dive Analytics</div>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="charts-grid a5">
+    <div class="chart-card col-5">
+      <div class="chart-header">
+        <div class="chart-title">Sales vs Profit Bubble</div>
+        <div class="chart-sub">Bubble size = quantity · by category</div>
+      </div>
+      <div class="legend-row">
+        <div class="legend-item"><div class="legend-dot" style="background:#a78bfa"></div>Furniture</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#4f8ef7"></div>Office Supplies</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#00d4aa"></div>Technology</div>
+      </div>
+      <div class="chart-canvas-wrap" style="height:200px"><canvas id="bubbleChart" role="img" aria-label="Bubble chart sales vs profit">Scatter plot</canvas></div>
+    </div>
+    <div class="chart-card col-4">
+      <div class="chart-header">
+        <div class="chart-title">Segment Growth (Stacked)</div>
+        <div class="chart-sub">Annual sales by customer segment</div>
+      </div>
+      <div class="legend-row">
+        <div class="legend-item"><div class="legend-dot" style="background:#4f8ef7"></div>Consumer</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#a78bfa"></div>Corporate</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#00d4aa"></div>Home Office</div>
+      </div>
+      <div class="chart-canvas-wrap" style="height:200px"><canvas id="stackChart" role="img" aria-label="Stacked segment chart">Segment stacked</canvas></div>
+    </div>
+    <div class="chart-card col-3" style="grid-column:span 3">
+      <div class="chart-header">
+        <div class="chart-title">Discount vs Profit Impact</div>
+        <div class="chart-sub">Higher discounts erode margins</div>
+      </div>
+      <div class="chart-canvas-wrap" style="height:200px"><canvas id="discChart" role="img" aria-label="Discount impact on profit">Discount line</canvas></div>
+    </div>
+  </div>
+
+  <div class="grad-line a5"></div>
+
+  <!-- INSIGHTS -->
+  <div class="section-head a5">
+    <div class="section-label">💡 Smart Insights</div>
+    <div class="section-line"></div>
+  </div>
+  <div class="insights-grid" id="insightsGrid"></div>
+
+  <div style="text-align:center;padding:1.5rem 0 0.5rem;font-size:11px;color:var(--text3)">
+    Executive Sales Dashboard · Powered by Chart.js · Data: 2018–2021 Retail Analytics
+  </div>
+</div>
+
+<script>
+// ── DATA GENERATION ──────────────────────────────────────────────
+document.getElementById('dateLabel').textContent = new Date().toLocaleDateString('en-US',{weekday:'short',year:'numeric',month:'short',day:'numeric'});
+
+const STATES=['California','Texas','New York','Florida','Illinois','Pennsylvania','Ohio','Georgia','Washington','Michigan','New Jersey','North Carolina','Virginia','Arizona','Massachusetts','Colorado','Tennessee','Maryland','Indiana','Missouri','Wisconsin','Minnesota','Connecticut','Oregon','Louisiana'];
+const CATS=['Furniture','Office Supplies','Technology'];
+const SEGS=['Consumer','Corporate','Home Office'];
+const REGS=['East','West','Central','South'];
+const SHIPS=['First Class','Second Class','Standard Class','Same Day'];
+const SUBCATS={Furniture:['Chairs','Tables','Bookcases','Furnishings'],Technology:['Phones','Accessories','Machines','Copiers'],'Office Supplies':['Binders','Paper','Storage','Art','Appliances']};
+const STATE_REG={California:'West',Texas:'Central','New York':'East',Florida:'South',Illinois:'Central',Pennsylvania:'East',Ohio:'Central',Georgia:'South',Washington:'West',Michigan:'Central','New Jersey':'East','North Carolina':'South',Virginia:'East',Arizona:'West',Massachusetts:'East',Colorado:'West',Tennessee:'South',Maryland:'East',Indiana:'Central',Missouri:'Central',Wisconsin:'Central',Minnesota:'Central',Connecticut:'East',Oregon:'West',Louisiana:'South'};
+
+function rnd(a,b){return a+Math.random()*(b-a)}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
+
+const records=[];
+const customerPool=Array.from({length:150},(_,i)=>'CID'+String(i+1).padStart(4,'0'));
+for(let i=0;i<450;i++){
+  const yr=2018+Math.floor(Math.random()*4);
+  const mo=Math.floor(Math.random()*12);
+  const day=1+Math.floor(Math.random()*28);
+  const cat=pick(CATS);
+  const state=pick(STATES);
+  const disc=parseFloat((Math.random()<0.35?rnd(0.1,0.5):rnd(0,0.12)).toFixed(2));
+  const sales=Math.round(rnd(20,980)*10)/10;
+  const margin=cat==='Technology'?0.26:cat==='Office Supplies'?0.19:0.09;
+  const profit=Math.round((sales*(margin-disc*0.65)+rnd(-25,25))*10)/10;
+  records.push({yr,mo,day,shipMode:pick(SHIPS),customerId:pick(customerPool),category:cat,subCategory:pick(SUBCATS[cat]),segment:pick(SEGS),region:STATE_REG[state]||pick(REGS),sales,profit,quantity:Math.ceil(rnd(1,14)),discount:disc,state});
+}
+
+let filtered=[...records];
+const CHARTS={};
+
+// ── FILTERS ──────────────────────────────────────────────────────
+function applyFilters(){
+  const yr=document.getElementById('fYear').value;
+  const reg=document.getElementById('fRegion').value;
+  const seg=document.getElementById('fSegment').value;
+  const cat=document.getElementById('fCategory').value;
+  const ship=document.getElementById('fShip').value;
+  filtered=records.filter(r=>(!yr||r.yr==yr)&&(!reg||r.region==reg)&&(!seg||r.segment==seg)&&(!cat||r.category==cat)&&(!ship||r.shipMode==ship));
+  renderAll();
+}
+function resetFilters(){
+  ['fYear','fRegion','fSegment','fCategory','fShip'].forEach(id=>document.getElementById(id).value='');
+  filtered=[...records];
+  renderAll();
+}
+
+// ── FORMATTERS ───────────────────────────────────────────────────
+function fmtBig(n){
+  n=Math.round(n);
+  if(Math.abs(n)>=1000000)return(n<0?'-':'')+'$'+Math.abs((n/1000000).toFixed(2))+'M';
+  if(Math.abs(n)>=1000)return(n<0?'-':'')+'$'+Math.abs((n/1000).toFixed(1))+'K';
+  return(n<0?'-':'')+'$'+Math.abs(n);
+}
+function fmt(n){
+  n=Math.round(n);
+  if(Math.abs(n)>=1000)return(n<0?'-':'')+'$'+(Math.abs(n/1000).toFixed(0))+'K';
+  return(n<0?'-':'')+'$'+Math.abs(n);
+}
+
+// ── ANIMATED COUNTER ─────────────────────────────────────────────
+function animateCounter(el,target,formatter){
+  const dur=900;const t0=performance.now();
+  const step=now=>{
+    const p=Math.min((now-t0)/dur,1);
+    const ease=1-Math.pow(1-p,3);
+    el.textContent=formatter(target*ease);
+    if(p<1)requestAnimationFrame(step);
+    else el.textContent=formatter(target);
+  };
+  requestAnimationFrame(step);
+}
+
+// ── KPI ──────────────────────────────────────────────────────────
+function renderKPIs(){
+  const rev=filtered.reduce((a,r)=>a+r.sales,0);
+  const prof=filtered.reduce((a,r)=>a+r.profit,0);
+  const margin=rev>0?prof/rev*100:0;
+  const cust=new Set(filtered.map(r=>r.customerId)).size;
+  animateCounter(document.getElementById('kRevenue'),rev,fmtBig);
+  animateCounter(document.getElementById('kProfit'),prof,fmtBig);
+  animateCounter(document.getElementById('kMargin'),margin,v=>(v>=0?'':'')+Math.round(v*10)/10+'%');
+  animateCounter(document.getElementById('kOrders'),filtered.length,v=>Math.round(v).toLocaleString());
+  animateCounter(document.getElementById('kCustomers'),cust,v=>Math.round(v).toLocaleString());
+  const mb=document.getElementById('kProfitBadge');
+  mb.className='kpi-badge '+(prof>=0?'badge-up':'badge-down');
+  mb.textContent=prof>=0?'↑ Profitable':'↓ Loss';
+  document.getElementById('kMarginTrend').innerHTML=`<span class="kpi-badge ${margin>15?'badge-up':margin>0?'badge-up':'badge-down'}">${margin>15?'✓ Healthy':margin>0?'▲ Moderate':'▼ Low'}</span>`;
+}
+
+// ── DESTROY ──────────────────────────────────────────────────────
+function destroy(key){if(CHARTS[key]){CHARTS[key].destroy();delete CHARTS[key];}}
+
+// ── LINE CHART ───────────────────────────────────────────────────
+function renderLine(){
+  destroy('line');
+  const salesM=Array(12).fill(0);const profM=Array(12).fill(0);
+  filtered.forEach(r=>{salesM[r.mo]+=r.sales;profM[r.mo]+=r.profit;});
+  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  CHARTS.line=new Chart(document.getElementById('lineChart'),{
+    type:'line',
+    data:{
+      labels:months,
+      datasets:[
+        {label:'Sales',data:salesM.map(v=>Math.round(v)),borderColor:'#4f8ef7',backgroundColor:'rgba(79,142,247,0.07)',tension:0.4,fill:true,pointRadius:3,pointHoverRadius:6,pointBackgroundColor:'#4f8ef7',borderWidth:2.5},
+        {label:'Profit',data:profM.map(v=>Math.round(v)),borderColor:'#00d4aa',backgroundColor:'rgba(0,212,170,0.07)',tension:0.4,fill:true,pointRadius:3,pointHoverRadius:6,pointBackgroundColor:'#00d4aa',borderWidth:2.5,borderDash:[5,4]}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      animation:{duration:800},
+      plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false,backgroundColor:'rgba(10,14,26,0.9)',borderColor:'rgba(255,255,255,0.1)',borderWidth:1,titleColor:'#f0f4ff',bodyColor:'#8b9abf',padding:12,callbacks:{label:ctx=>` ${ctx.dataset.label}: ${fmt(ctx.raw)}`}}},
+      scales:{
+        x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#5a6a8a',font:{size:11,family:'Plus Jakarta Sans'}}},
+        y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#5a6a8a',font:{size:10},callback:v=>fmt(v)}}
+      }
+    }
+  });
+}
+
+// ── DONUT ────────────────────────────────────────────────────────
+function renderDonut(){
+  destroy('donut');
+  const tot={};CATS.forEach(c=>tot[c]=0);
+  filtered.forEach(r=>tot[r.category]+=r.sales);
+  const total=CATS.reduce((a,c)=>a+tot[c],0);
+  const colors=['#a78bfa','#4f8ef7','#00d4aa'];
+  document.getElementById('donutLegend').innerHTML=CATS.map((c,i)=>`<div class="legend-item"><div class="legend-dot" style="background:${colors[i]}"></div>${c} <strong style="color:#f0f4ff">${total?Math.round(tot[c]/total*100):0}%</strong></div>`).join('');
+  CHARTS.donut=new Chart(document.getElementById('donutChart'),{
+    type:'doughnut',
+    data:{labels:CATS,datasets:[{data:CATS.map(c=>Math.round(tot[c])),backgroundColor:colors,borderWidth:2,borderColor:'rgba(10,14,26,0.8)',hoverOffset:6}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'66%',animation:{duration:700},plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(10,14,26,0.9)',borderColor:'rgba(255,255,255,0.1)',borderWidth:1,titleColor:'#f0f4ff',bodyColor:'#8b9abf',callbacks:{label:ctx=>` $${Math.round(ctx.raw).toLocaleString()}`}}}}
+  });
+}
+
+// ── BAR CHART ────────────────────────────────────────────────────
+function renderBar(){
+  destroy('bar');
+  const tot={};REGS.forEach(r=>tot[r]=0);
+  filtered.forEach(r=>tot[r.region]+=r.sales);
+  CHARTS.bar=new Chart(document.getElementById('barChart'),{
+    type:'bar',
+    data:{labels:REGS,datasets:[{label:'Sales',data:REGS.map(r=>Math.round(tot[r])),backgroundColor:['rgba(79,142,247,0.8)','rgba(0,212,170,0.8)','rgba(167,139,250,0.8)','rgba(255,107,107,0.8)'],borderRadius:8,borderSkipped:false,hoverBackgroundColor:['#4f8ef7','#00d4aa','#a78bfa','#ff6b6b']}]},
+    options:{responsive:true,maintainAspectRatio:false,animation:{duration:700},plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(10,14,26,0.9)',borderColor:'rgba(255,255,255,0.1)',borderWidth:1,callbacks:{label:ctx=>` $${Math.round(ctx.raw).toLocaleString()}`}}},scales:{x:{grid:{display:false},ticks:{color:'#5a6a8a',font:{size:11}}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#5a6a8a',font:{size:10},callback:v=>fmt(v)}}}}
+  });
+}
+
+// ── HBAR ─────────────────────────────────────────────────────────
+function renderHBar(){
+  destroy('hbar');
+  const st={};filtered.forEach(r=>{st[r.state]=(st[r.state]||0)+r.sales;});
+  const top=Object.entries(st).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const wrap=document.getElementById('hbarWrap');
+  wrap.style.height=Math.max(200,top.length*38+60)+'px';
+  CHARTS.hbar=new Chart(document.getElementById('hbarChart'),{
+    type:'bar',
+    data:{labels:top.map(e=>e[0]),datasets:[{label:'Sales',data:top.map(e=>Math.round(e[1])),backgroundColor:'rgba(79,142,247,0.75)',hoverBackgroundColor:'#4f8ef7',borderRadius:5,borderSkipped:false}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,animation:{duration:700},plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(10,14,26,0.9)',borderColor:'rgba(255,255,255,0.1)',borderWidth:1,callbacks:{label:ctx=>` $${Math.round(ctx.raw).toLocaleString()}`}}},scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#5a6a8a',font:{size:10},callback:v=>fmt(v),autoSkip:false}},y:{grid:{display:false},ticks:{color:'#8b9abf',font:{size:11},autoSkip:false}}}}
+  });
+}
+
+// ── BUBBLE ───────────────────────────────────────────────────────
+function renderBubble(){
+  destroy('bubble');
+  const cc={Furniture:'rgba(167,139,250,0.6)',Technology:'rgba(0,212,170,0.6)','Office Supplies':'rgba(79,142,247,0.6)'};
+  const cb={Furniture:'#a78bfa',Technology:'#00d4aa','Office Supplies':'#4f8ef7'};
+  const ds=CATS.map(cat=>({
+    label:cat,
+    data:filtered.filter(r=>r.category===cat).slice(0,35).map(r=>({x:Math.round(r.sales),y:Math.round(r.profit),r:Math.max(3,Math.min(r.quantity*1.4,14))})),
+    backgroundColor:cc[cat],borderColor:cb[cat],borderWidth:1
+  }));
+  CHARTS.bubble=new Chart(document.getElementById('bubbleChart'),{
+    type:'bubble',data:{datasets:ds},
+    options:{responsive:true,maintainAspectRatio:false,animation:{duration:700},plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(10,14,26,0.9)',borderColor:'rgba(255,255,255,0.1)',borderWidth:1,callbacks:{label:ctx=>`Sales: $${ctx.raw.x} | Profit: $${ctx.raw.y}`}}},scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#5a6a8a',font:{size:10},callback:v=>fmt(v)},title:{display:true,text:'Sales ($)',color:'#5a6a8a',font:{size:10}}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#5a6a8a',font:{size:10},callback:v=>fmt(v)},title:{display:true,text:'Profit ($)',color:'#5a6a8a',font:{size:10}}}},layout:{padding:10}}
+  });
+}
+
+// ── STACK ────────────────────────────────────────────────────────
+function renderStack(){
+  destroy('stack');
+  const years=[2018,2019,2020,2021];
+  const sc={Consumer:'rgba(79,142,247,0.8)',Corporate:'rgba(167,139,250,0.8)','Home Office':'rgba(0,212,170,0.8)'};
+  const sch={Consumer:'#4f8ef7',Corporate:'#a78bfa','Home Office':'#00d4aa'};
+  const ds=SEGS.map(seg=>({
+    label:seg,
+    data:years.map(yr=>Math.round(filtered.filter(r=>r.yr===yr&&r.segment===seg).reduce((a,r)=>a+r.sales,0))),
+    backgroundColor:sc[seg],hoverBackgroundColor:sch[seg],borderRadius:5,borderSkipped:false,stack:'a'
+  }));
+  CHARTS.stack=new Chart(document.getElementById('stackChart'),{
+    type:'bar',data:{labels:years.map(String),datasets:ds},
+    options:{responsive:true,maintainAspectRatio:false,animation:{duration:700},plugins:{legend:{display:false},tooltip:{mode:'index',backgroundColor:'rgba(10,14,26,0.9)',borderColor:'rgba(255,255,255,0.1)',borderWidth:1,callbacks:{label:ctx=>` ${ctx.dataset.label}: $${ctx.raw.toLocaleString()}`}}},scales:{x:{grid:{display:false},stacked:true,ticks:{color:'#5a6a8a',font:{size:11}}},y:{grid:{color:'rgba(255,255,255,0.04)'},stacked:true,ticks:{color:'#5a6a8a',font:{size:10},callback:v=>fmt(v)}}}}
+  });
+}
+
+// ── DISCOUNT LINE ────────────────────────────────────────────────
+function renderDisc(){
+  destroy('disc');
+  const buckets=[0,0.05,0.1,0.15,0.2,0.25,0.3,0.4,0.5];
+  const labels=[];const vals=[];
+  for(let i=0;i<buckets.length-1;i++){
+    const grp=filtered.filter(r=>r.discount>=buckets[i]&&r.discount<buckets[i+1]);
+    if(grp.length){labels.push(`${Math.round(buckets[i]*100)}-${Math.round(buckets[i+1]*100)}%`);vals.push(Math.round(grp.reduce((a,r)=>a+r.profit,0)/grp.length));}
+  }
+  CHARTS.disc=new Chart(document.getElementById('discChart'),{
+    type:'line',
+    data:{labels,datasets:[{label:'Avg Profit',data:vals,borderColor:'#ff6b6b',backgroundColor:'rgba(255,107,107,0.07)',tension:0.4,fill:true,pointRadius:4,pointHoverRadius:7,pointBackgroundColor:'#ff6b6b',borderWidth:2.5}]},
+    options:{responsive:true,maintainAspectRatio:false,animation:{duration:700},plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(10,14,26,0.9)',borderColor:'rgba(255,255,255,0.1)',borderWidth:1,callbacks:{label:ctx=>` Avg Profit: ${fmt(ctx.raw)}`}}},scales:{x:{grid:{display:false},ticks:{color:'#5a6a8a',font:{size:10},autoSkip:false,maxRotation:30}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#5a6a8a',font:{size:10},callback:v=>fmt(v)}}}}
+  });
+}
+
+// ── INSIGHTS ─────────────────────────────────────────────────────
+function renderInsights(){
+  const rev=filtered.reduce((a,r)=>a+r.sales,0);
+  const prof=filtered.reduce((a,r)=>a+r.profit,0);
+  const margin=rev>0?(prof/rev*100):0;
+  const cp={};CATS.forEach(c=>cp[c]=0);filtered.forEach(r=>cp[r.category]+=r.profit);
+  const topCat=CATS.reduce((a,b)=>cp[a]>cp[b]?a:b);
+  const rs={};REGS.forEach(r=>rs[r]=0);filtered.forEach(r=>rs[r.region]+=r.sales);
+  const topReg=REGS.reduce((a,b)=>rs[a]>rs[b]?a:b);
+  const hiDisc=filtered.filter(r=>r.discount>=0.25);
+  const hProf=hiDisc.length?hiDisc.reduce((a,r)=>a+r.profit,0)/hiDisc.length:0;
+  const avgQ=filtered.length?filtered.reduce((a,r)=>a+r.quantity,0)/filtered.length:0;
+  const ins=[
+    {cls:'i-teal',icon:'📈',title:`${topCat} leads profits`,text:`${topCat} is the most profitable category at ${fmtBig(cp[topCat])} total profit in the current selection.`},
+    {cls:'i-coral',icon:'⚠️',title:'Discounts cut margins',text:`Orders above 25% discount average ${fmt(hProf)} profit — ${hProf<0?'a loss':'much lower'} than overall. Reduce deep discounting.`},
+    {cls:'i-blue',icon:'🗺️',title:`${topReg} region dominates`,text:`${topReg} contributes $${Math.round(rs[topReg]).toLocaleString()} in revenue — the top performing region.`},
+    {cls:'i-purple',icon:'💡',title:`Margin: ${Math.round(margin*10)/10}%`,text:margin>15?'Strong margin. Scale top-performing categories for maximum ROI.':margin>0?'Moderate margin. Optimize pricing and reduce unnecessary discounts.':'Margin needs attention. Review cost structure and discount policies.'}
+  ];
+  document.getElementById('insightsGrid').innerHTML=ins.map(i=>`<div class="insight-card ${i.cls}"><div class="insight-icon">${i.icon}</div><div><div class="insight-title">${i.title}</div><div class="insight-text">${i.text}</div></div></div>`).join('');
+}
+
+// ── RENDER ALL ───────────────────────────────────────────────────
+function renderAll(){
+  renderKPIs();
+  renderLine();
+  renderDonut();
+  renderBar();
+  renderHBar();
+  renderBubble();
+  renderStack();
+  renderDisc();
+  renderInsights();
+}
+
+renderAll();
+</script>
+</body>
+</html>
